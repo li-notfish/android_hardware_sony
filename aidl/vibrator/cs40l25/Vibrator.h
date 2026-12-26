@@ -21,6 +21,8 @@
 #include <array>
 #include <fstream>
 #include <future>
+#include <memory>
+#include <mutex>
 
 namespace aidl {
 namespace android {

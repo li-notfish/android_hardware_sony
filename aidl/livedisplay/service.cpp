@@ -11,6 +11,7 @@
 #include <binder/ProcessState.h>
 #include <livedisplay/sdm/PictureAdjustment.h>
 #include <livedisplay/sony/SunlightEnhancement.h>
+#include <memory>
 
 using ::aidl::vendor::lineage::livedisplay::SunlightEnhancement;
 using ::aidl::vendor::lineage::livedisplay::sdm::PictureAdjustment;
