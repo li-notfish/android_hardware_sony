@@ -1,146 +1,199 @@
 /*
  * Copyright (C) 2025 XperiaLabs Project
- * Copyright (C) 2022 The LineageOS Project
+ * Copyright (C) 2026 PixelOS (Battery Care port)
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.xperia.settings.charger
 
 import android.content.Context
+import android.content.Intent
 import android.provider.Settings
 import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
-import java.io.IOException
 
+/**
+ * Settings.Global backed configuration and low-level sysfs helpers.
+ * All charging control writes go through BatteryMonitorService so there is a single writer.
+ */
 class ChargerUtils(private val context: Context) {
 
-    var chargingLimit: Int
-        get() = Settings.Global.getInt(context.contentResolver, CHARGER_LIMIT_ENABLE, 100)
+    var mainSwitch: Boolean
+        get() = getInt(CHARGER_MAIN_ENABLE, 0) != 0
         set(value) {
-            Settings.Global.putInt(context.contentResolver, CHARGER_LIMIT_ENABLE, value)
-            Log.i(TAG, "Charging limit updated to: $value")
+            putInt(CHARGER_MAIN_ENABLE, if (value) 1 else 0)
+            notifyService()
         }
 
     var isHSPCEnabled: Boolean
-        get() = Settings.Global.getInt(context.contentResolver, CHARGER_HS_ENABLE, 0) > 0
+        get() = getInt(CHARGER_HS_ENABLE, 0) != 0
         set(value) {
-            Settings.Global.putInt(context.contentResolver, CHARGER_HS_ENABLE, if (value) 1 else 0)
-            val nodeValue = if (value) "1" else "0"
-            if (writeSysfs(chargingInterruptionNode, nodeValue)) {
-                Log.i(TAG, "HSPC toggled: $nodeValue")
+            if (value) putInt(CHARGER_SESSION_FULL, 0)
+            putInt(CHARGER_HS_ENABLE, if (value) 1 else 0)
+            notifyService()
+        }
+
+    // Session-only override to charge to 100%. Cleared on unplug, reboot, or explicit HS/manual change.
+    var sessionFullCharge: Boolean
+        get() = getInt(CHARGER_SESSION_FULL, 0) != 0
+        set(value) {
+            if (value) putInt(CHARGER_HS_ENABLE, 0)
+            putInt(CHARGER_SESSION_FULL, if (value) 1 else 0)
+            notifyService()
+        }
+
+    var calibEnabled: Boolean
+        get() = getInt(KEY_CALIB_ENABLED, 1) != 0
+        set(value) {
+            putInt(KEY_CALIB_ENABLED, if (value) 1 else 0)
+            notifyService()
+        }
+
+    fun requestCalibrationNow() {
+        Settings.Global.putLong(context.contentResolver, KEY_CALIB_SNOOZE_UNTIL, 0L)
+        Settings.Global.putLong(context.contentResolver, KEY_CALIB_REQUEST_AT, System.currentTimeMillis())
+        notifyService()
+    }
+
+    fun snoozeCalibration() {
+        val now = System.currentTimeMillis()
+        Settings.Global.putLong(context.contentResolver, KEY_CALIB_SNOOZE_UNTIL, now + CALIB_SNOOZE_MS)
+        Settings.Global.putLong(context.contentResolver, KEY_CALIB_REQUEST_AT, 0L)
+        notifyService()
+    }
+
+    var chargingLimit: Int
+        get() {
+            val v = getInt(CHARGER_LIMIT_ENABLE, DEFAULT_LIMIT)
+            return if (v in MIN_LIMIT..MAX_LIMIT) v else DEFAULT_LIMIT
+        }
+        set(value) {
+            putInt(CHARGER_LIMIT_ENABLE, value)
+            notifyService()
+        }
+
+    var batteryCareMode: String
+        get() {
+            val raw = Settings.Global.getString(context.contentResolver, BATTERY_CARE_MODE)
+            return when (raw) {
+                MODE_ALWAYS, MODE_CUSTOM, MODE_AUTO -> raw
+                else -> MODE_ALWAYS
             }
         }
-
-    var mainSwitch: Boolean
-        get() = Settings.Global.getInt(context.contentResolver, CHARGER_MAIN_ENABLE, 0) > 0
         set(value) {
-            Settings.Global.putInt(
-                context.contentResolver,
-                CHARGER_MAIN_ENABLE,
-                if (value) 1 else 0
-            )
+            Settings.Global.putString(context.contentResolver, BATTERY_CARE_MODE, value)
+            notifyService()
         }
 
-    private val chargingInterruptionNode: String by lazy {
-        determineChargingInterruptionNode()
-    }
-    private fun determineChargingInterruptionNode(): String {
-        val board = getSystemProperty("ro.board.platform")
-            ?: throw IllegalStateException("Failed to determine board platform")
-
-        val boardIndex = getBoardIndex(board)
-        if (boardIndex == -1) {
-            throw IllegalArgumentException("Unsupported board detected: $board")
+    var startMinutes: Int
+        get() = getInt(BATTERY_CARE_START_MINUTES, DEFAULT_START_MINUTES).let { if (it in 0..1439) it else DEFAULT_START_MINUTES }
+        set(value) {
+            putInt(BATTERY_CARE_START_MINUTES, value.coerceIn(0, 1439))
+            notifyService()
         }
 
-        val boardPath = CHG_INTERRUPTION_PATHS[boardIndex]
-        if (File(boardPath).exists()) {
-            return boardPath
-        } else {
-            throw IllegalStateException("No valid charging node found for board: $board")
+    var targetMinutes: Int
+        get() = getInt(BATTERY_CARE_TARGET_MINUTES, DEFAULT_TARGET_MINUTES).let { if (it in 0..1439) it else DEFAULT_TARGET_MINUTES }
+        set(value) {
+            putInt(BATTERY_CARE_TARGET_MINUTES, value.coerceIn(0, 1439))
+            notifyService()
         }
-    }
 
-    private fun getBoardIndex(board: String): Int {
-        return when (board) {
-            "kona" -> 0
-            "lahaina" -> 1
-            "taro" -> 2
-            "kalama" -> 3
-            "lagoon" -> 4
-            else -> -1 // Unsupported
-        }
+    private fun getInt(key: String, def: Int): Int =
+        Settings.Global.getInt(context.contentResolver, key, def)
+
+    private fun putInt(key: String, value: Int) {
+        Settings.Global.putInt(context.contentResolver, key, value)
+        Log.i(TAG, "Setting updated: $key=$value")
     }
 
-    private fun getSystemProperty(key: String): String? {
-        return try {
-            val c = Class.forName("android.os.SystemProperties")
-            val get = c.getMethod("get", String::class.java)
-            get.invoke(null, key) as String?
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to get system property: $key", e)
-            null
-        }
+    private fun notifyService() {
+        BatteryMonitorService.startService(context, BatteryMonitorService.ACTION_SETTINGS_CHANGED)
     }
-
-    fun updateChargingState(currentBatteryLevel: Int) {
-        Log.i(TAG, "Battery level: $currentBatteryLevel, Charging limit: $chargingLimit")
-        if (!isHSPCEnabled) {
-            if (chargingLimit < 100) {
-                val enableCharging = currentBatteryLevel < chargingLimit
-                val nodeValue = if (enableCharging) "0" else "1"
-                if (writeSysfs(chargingInterruptionNode, nodeValue)) {
-                    Log.i(
-                        TAG,
-                        "Charging ${if (enableCharging) "resumed" else "suspended"} (level: $currentBatteryLevel, limit: $chargingLimit)"
-                    )
-                }
-            } else {
-                if (writeSysfs(chargingInterruptionNode, "0")) {
-                    Log.i(TAG, "Charging resumed (limit: 100)")
-                }
-            }
-        }
-    }
-
-    fun isChargingLimitEnabled(): Boolean = chargingLimit in 1..99
 
     fun applyOnBoot() {
-        chargingLimit = Settings.Global.getInt(context.contentResolver, CHARGER_LIMIT_ENABLE, 100)
-        // Disable HSPC Pref on Boot
+        // Never keep manual HS power control or session-full override suspended across reboots.
         Settings.Global.putInt(context.contentResolver, CHARGER_HS_ENABLE, 0)
-    }
-
-    private fun writeSysfs(path: String, value: String): Boolean {
-        return try {
-            File(path).takeIf { it.exists() }?.let { file ->
-                FileOutputStream(file).use { fos ->
-                    fos.write(value.toByteArray())
-                    fos.flush()
-                }
-                true
-            } ?: run {
-                Log.e(TAG, "Sysfs node $path does not exist")
-                false
-            }
-        } catch (e: IOException) {
-            Log.e(TAG, "Error writing to $path: ${e.message}")
-            false
-        }
+        Settings.Global.putInt(context.contentResolver, CHARGER_SESSION_FULL, 0)
+        Log.i(TAG, "Boot restore: cleared manual HS pause and session full override")
     }
 
     companion object {
         private const val TAG = "ChargerUtils"
+
         const val CHARGER_MAIN_ENABLE = "device_charging_main_enable"
         const val CHARGER_LIMIT_ENABLE = "device_charging_limit_enable"
         const val CHARGER_HS_ENABLE = "device_charging_enable"
+        const val CHARGER_SESSION_FULL = "sony_battery_care_session_full"
 
-        private val CHG_INTERRUPTION_PATHS = arrayOf(
-            "/sys/class/power_supply/battery_ext/smart_charging_interruption",
-            "/sys/class/battchg_ext/smart_charging_interruption",
-            "/sys/class/battchg_ext/smart_charging_interruption",
-            "/sys/class/battchg_ext/smart_charging_interruption",
-            "/sys/class/power_supply/battery_ext/smart_charging_interruption"
-        )
+        const val KEY_CALIB_ENABLED = "sony_battery_care_calib_enabled"
+        const val KEY_CALIB_LAST_FULL_AT = "sony_bc_calib_last_full_at"
+        const val KEY_CALIB_SNOOZE_UNTIL = "sony_bc_calib_snooze_until"
+        const val KEY_CALIB_REQUEST_AT = "sony_bc_calib_request_at"
+        const val CALIB_INTERVAL_MS = 30L * 24L * 60L * 60L * 1000L
+        const val CALIB_SNOOZE_MS = 7L * 24L * 60L * 60L * 1000L
+
+        const val BATTERY_CARE_MODE = "sony_battery_care_mode"
+        const val BATTERY_CARE_START_MINUTES = "sony_battery_care_start_minutes"
+        const val BATTERY_CARE_TARGET_MINUTES = "sony_battery_care_target_minutes"
+
+        const val MODE_ALWAYS = "always"
+        const val MODE_CUSTOM = "custom"
+        const val MODE_AUTO = "auto"
+
+        const val DEFAULT_LIMIT = 80
+        const val MIN_LIMIT = 50
+        const val MAX_LIMIT = 95
+        const val DEFAULT_START_MINUTES = 23 * 60
+        const val DEFAULT_TARGET_MINUTES = 7 * 60
+
+        // Structured state published by BatteryMonitorService for UI observers.
+        const val STATE_PHASE = "sony_bc_state_phase"
+        const val STATE_RESUME_AT = "sony_bc_state_resume_at"
+        const val STATE_TARGET_AT = "sony_bc_state_target_at"
+        const val STATE_SAMPLE_COUNT = "sony_bc_state_sample_count"
+        const val STATE_LEARNED_MINUTES = "sony_bc_state_learned_minutes"
+        const val STATE_KERNEL_SUSPENDED = "sony_bc_state_kernel_suspended"
+        const val STATE_CALIB_STATUS = "sony_bc_state_calib_status"
+        const val STATE_WINDOW_START = "sony_bc_state_window_start"
+
+        const val PHASE_IDLE = "idle"
+        const val PHASE_CHARGING = "charging"
+        const val PHASE_HOLDING = "holding"
+        const val PHASE_TOPPING_UP = "topping_up"
+        const val PHASE_MANUAL_PAUSE = "manual_pause"
+        const val PHASE_SESSION_FULL = "session_full"
+
+        private const val INTERRUPTION_NODE = "/sys/class/battchg_ext/smart_charging_interruption"
+        private const val STATUS_NODE = "/sys/class/battchg_ext/smart_charging_status"
+
+        fun writeInterruption(suspend: Boolean): Boolean {
+            return try {
+                val node = File(INTERRUPTION_NODE)
+                if (!node.exists()) {
+                    Log.e(TAG, "Interruption node missing: $INTERRUPTION_NODE")
+                    return false
+                }
+                FileOutputStream(node).use { fos ->
+                    fos.write(if (suspend) "1".toByteArray() else "0".toByteArray())
+                    fos.flush()
+                }
+                true
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to write interruption suspend=$suspend: ${e.message}")
+                false
+            }
+        }
+
+        /** Returns 1 if kernel SMART_EN_VOTER is suspended, 0 if charging allowed, -1 on error. */
+        fun readKernelSuspended(): Int {
+            return try {
+                val raw = File(STATUS_NODE).readText().trim()
+                raw.toIntOrNull() ?: -1
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to read status node: ${e.message}")
+                -1
+            }
+        }
     }
 }

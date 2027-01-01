@@ -12,29 +12,72 @@
 
     <com.android.settingslib.widget.MainSwitchPreference
         android:defaultValue="false"
+        android:persistent="false"
         android:key="device_charging_main_enable"
         android:title="@string/charger_bc_enable" />
 
+    <Preference
+        android:key="battery_care_status"
+        android:persistent="false"
+        android:selectable="false"
+        android:title="@string/bc_status_title"
+        app:allowDividerAbove="true" />
+
+    <ListPreference
+        android:key="sony_battery_care_mode"
+        android:dependency="device_charging_main_enable"
+        android:persistent="false"
+        android:title="@string/bc_mode_title" />
+
+    <ListPreference
+        android:key="device_charging_limit_enable"
+        android:dependency="device_charging_main_enable"
+        android:persistent="false"
+        android:title="@string/bc_limit_title" />
+
+    <Preference
+        android:key="battery_care_start_time"
+        android:dependency="device_charging_main_enable"
+        android:persistent="false"
+        android:summary="@string/bc_time_unset"
+        android:title="@string/bc_start_time_title" />
+
+    <Preference
+        android:key="battery_care_target_time"
+        android:dependency="device_charging_main_enable"
+        android:persistent="false"
+        android:summary="@string/bc_time_unset"
+        android:title="@string/bc_target_time_title" />
+
+    <SwitchPreferenceCompat
+        android:key="battery_care_session_full_pref"
+        android:dependency="device_charging_main_enable"
+        android:persistent="false"
+        android:summary="@string/bc_session_full_summary"
+        android:title="@string/bc_session_full_title" />
+
+    <SwitchPreferenceCompat
+        android:key="sony_battery_care_calib_enabled"
+        android:dependency="device_charging_main_enable"
+        android:persistent="false"
+        android:summary="@string/bc_calib_enable_summary_default"
+        android:title="@string/bc_calib_enable_title" />
+
+    <Preference
+        android:key="battery_care_calib_action"
+        android:persistent="false"
+        android:summary="@string/bc_calib_now_summary"
+        android:title="@string/bc_calib_now_title" />
+
     <SwitchPreferenceCompat
         android:key="device_charging_enable"
-        android:title="@string/charger_hs_enable"
-        android:summary="@string/charger_hs_summary"
         android:persistent="false"
-        android:dependency="device_charging_main_enable" />
-
-    <com.xperia.settings.charger.widgets.CustomSeekBarPreference
-        android:key="device_charging_control"
-        android:title="@string/charger_bc_limit"
-        android:defaultValue="@integer/charging_control_default"
-        android:max="@integer/charging_control_max"
-        android:min="@integer/charging_control_min"
-        android:dependency="device_charging_main_enable"
-        app:showSeekBarValue="true"
-        app:defaultValueText="@string/charing_control_default_value" />
+        android:summary="@string/charger_hs_summary"
+        android:title="@string/charger_hs_enable" />
 
     <com.android.settingslib.widget.FooterPreference
         android:key="charger_settings_footer"
-        android:title="@string/charger_settings_footer"
-        android:selectable="false" />
+        android:selectable="false"
+        android:title="@string/charger_settings_footer" />
 
 </PreferenceScreen>

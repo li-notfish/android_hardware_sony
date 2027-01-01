@@ -1,37 +1,59 @@
-<?xml version="1.0" encoding="utf-8"?> 
-<!--
-  ~ Copyright (C) 2024 XperiaLabs Project
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~      http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
-  -->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- App Name -->
-    <string name="app_name" translatable="true">Xperia 充电器</string>
-
-    <!-- Battery Care -->
-    <string name="charger_settings_title">电池护理</string>
-    <string name="charger_settings_summary">通过调整最大充电百分比和微调其他充电设置来优化电池寿命</string>
-    <string name="charger_bc_enable">使用电池护理</string>
-    <string name="charger_hs_enable">H.S. 电源控制</string>
-    <string name="charger_hs_summary">关闭 H.S. 电源控制将使手机系统直接获取电源，而不是从电池充电。\n这将减少热应力，有助于保持游戏性能并延长电池寿命。</string>
+    <string name="app_name">Xperia 充电器</string>
+    <string name="bc_auto_learn_info">已学习 %1$d 次长充记录，预计拔电时间 %2$s。</string>
+    <string name="bc_auto_learning_info">正在学习作息（已记录 %1$d/3 次长充样本），暂用默认目标时间 %2$s。</string>
+    <string name="bc_auto_target_time_title">默认目标时间（学习未完成时使用）</string>
+    <string name="bc_hs_summary_on">已开启：电池已暂停充电，手机正由外部电源直接供电。</string>
+    <string name="bc_kernel_charging">底层充电状态：允许电池充电。</string>
+    <string name="bc_kernel_paused">底层充电状态：已暂停电池充电。</string>
+    <string name="bc_limit_summary">充到选定上限即暂停，电量回落约 2 个百分点后自动补回。</string>
+    <string name="bc_limit_title">充电上限</string>
+    <string name="bc_mode_always">固定上限（充至上限后暂停）</string>
+    <string name="bc_mode_auto">智能作息（学习我的习惯）</string>
+    <string name="bc_mode_custom">自定义时段</string>
+    <string name="bc_mode_title">充电模式</string>
+    <string name="bc_start_time_title">暂停时段开始时间</string>
+    <string name="bc_state_charging">正在正常充电，目标上限 %1$s。</string>
+    <string name="bc_state_holding">保持上限暂停中：预计 %1$s 恢复充电，目标 %2$s 充满。</string>
+    <string name="bc_state_manual_pause">已手动暂停充电（H.S. 电源控制开启中）。</string>
+    <string name="bc_state_off">电池护理已关闭，当前正常充电。</string>
+    <string name="bc_state_outside_window">不在设定时段内：正常充电（时段 %1$s 至 %2$s）。</string>
+    <string name="bc_state_topping_up">正在按时补充满电（目标 %1$s）。</string>
+    <string name="bc_state_topping_up_no_time">正在补充满电。</string>
+    <string name="bc_state_unplugged">未连接充电器。</string>
+    <string name="bc_status_title">当前状态</string>
+    <string name="bc_target_time_title">目标充满时间</string>
+    <string name="bc_time_unset">未设置</string>
+    <string name="charger_bc_enable">电池护理（Battery Care）</string>
     <string name="charger_bc_limit">充电限制</string>
-    <string name="charing_control_default_value">充电至100%</string>
-    <string name="charger_settings_footer">如果电池护理已启用，设备将仅在满足以下条件时开始充电：\n 1. 您已通过切换“H.S.电源控制”来启用充电。\n 2. 设备电池电量低于您设定的充电限制。\n\n\n充电会在达到特定百分比时停止，以延长电池寿命。\n将此限制设置为80%可以获得更好的结果。</string>
-
-    <!-- H.S (Heat Suppression) Power Control QS Tile -->
+    <string name="charger_hs_enable">H.S. 电源控制（暂停充电）</string>
+    <string name="charger_hs_summary">暂停给电池充电，改由充电器直接为手机供电以降低发热（适合游戏场景）。可独立于电池护理使用；拔掉充电器或重启后自动关闭。</string>
     <string name="charger_hs_tile">H.S. 电源控制</string>
-    <string name="charger_hs_toast">电池保养已关闭</string>
-    <string name="charger_hs_unplugged">连接充电器以使用 H.S. 电源控制</string>
-    <string name="charger_hs_reconnected">充电器已连接：正在恢复 H.S. 电源控制</string>
+    <string name="charger_settings_footer">电池护理仅在系统运行时生效，关机插电充电不受其控制。固定上限模式充到上限即停，回落约 2 个百分点自动补回；开启定期充满校准后，约每 30 天未充满时会按设定时段补满并保持到拔线。自定义时段与智能作息在时段内保持上限并按估算剩余时间提前补满，智能作息需至少 3 次 2 小时以上长充样本完成学习。H.S. 电源控制暂停电池充电、改由外部适配器直接供电，独立于电池护理运行，拔电或重启自动关闭。停充期间内核状态由服务周期续期保持。</string>
+    <string name="charger_settings_summary">通过调整最大充电百分比和微调其他充电设置来优化电池寿命</string>
+    <string name="charger_settings_title">电池护理</string>
+    <string name="bc_session_full_title">仅本次充至 100%</string>
+    <string name="bc_session_full_summary">本次充电临时跳过上限和 H.S. 暂停，正常充向满电；拔掉充电器后自动恢复 Battery Care。</string>
+    <string name="bc_session_full_summary_on">本次充满已开启：本次正按普通充电充向满电（已自动关闭 H.S.）。拔掉充电器自动恢复 Battery Care；也可关闭此开关立即回到上限。</string>
+    <string name="bc_calib_enable_title">定期充满校准</string>
+    <string name="bc_calib_enable_summary_default" formatted="false">在固定上限模式下，约每 30 天未充到 100% 时，在上方设定的时段内自动补满并保持到拔线，用于电量计校准。</string>
+    <string name="bc_calib_summary_not_always">仅在“固定上限”模式下生效；将充电模式切换为固定上限后可使用。</string>
+    <string name="bc_calib_next_auto">计时起点：%1$s。下次最早可校准：%2$s（期间任何一次充到 100%% 都会重新计时）。</string>
+    <string name="bc_calib_snoozed_until">已手动取消，自动校准暂停至 %1$s。</string>
+    <string name="bc_calib_now_title">安排一次定期充满校准</string>
+    <string name="bc_calib_now_summary">在设定的时段（%1$s 至 %2$s）内做一次补满校准：提前恢复直充至满电并保持到拔线。若现在就想立刻充满，请用上方开关。</string>
+    <string name="bc_calib_cancel_title">取消本次定期充满校准</string>
+    <string name="bc_calib_cancel_summary">立即回到当前设定的上限控制，并把自动校准顺延 7 天。</string>
+    <string name="bc_state_session_full">仅本次充满中：本次会话正常充向满电，拔掉充电器后自动恢复 Battery Care。</string>
+    <string name="bc_state_calib_wait_paused">定期校准已到期：当前保持上限暂停，等 %1$s 窗口开始后补满，目标 %2$s 充向满电。</string>
+    <string name="bc_state_calib_wait_charging">定期校准已到期：先正常充向当前上限；%1$s 窗口开始后按目标 %2$s 补满。</string>
+    <string name="bc_state_calib_holding">定期充满校准：保持当前电量至约 %1$s 恢复充电，目标 %2$s 充满。</string>
+    <string name="bc_state_calib_charging">定期充满校准：先充至上限，预计 %1$s 恢复补满，目标 %2$s 充满。</string>
+    <string name="bc_state_calib_full_keep">定期校准补满阶段：本次持续正常充电直至满电，并保持到拔掉充电器（不回落到上限）。</string>
+    <string name="bc_calib_unplugged_due_hint">定期充满校准已到期：下次插电进入 %1$s 至 %2$s 时段时自动执行（也可点下方按钮取消顺延）。</string>
+    <string name="bc_target_time_calib_summary">%1$s（定期校准目标充满时间）</string>
+    <string name="bc_start_time_calib_summary">%1$s（定期校准时段开始时间）</string>
+    <string name="bc_calib_requested_toast">已安排定期充满校准（按设定时段执行）。</string>
+    <string name="bc_calib_canceled_toast">已取消本次校准，自动校准顺延 7 天。</string>
 </resources>

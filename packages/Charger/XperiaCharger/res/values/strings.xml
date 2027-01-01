@@ -1,37 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ Copyright (C) 2024 XperiaLabs Project
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~      http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
-  -->
-
 <resources>
-    <!-- App Name -->
-    <string name="app_name" translatable="true">Xperia Charger</string>
-
-    <!-- Battery Care -->
-    <string name="charger_settings_title">Battery Care</string>
-    <string name="charger_settings_summary">Optimize battery longevity by adjusting the maximum charging percentage and fine-tuning other charging settings</string>
-    <string name="charger_bc_enable">Use Battery Care</string>
-    <string name="charger_hs_enable">H.S. Power Control</string>
-    <string name="charger_hs_summary">Turning H.S. Power Control off will power the phone systems directly rather than charging the battery.\nThis reduces thermal stress, helping to maintain gaming performance and keep your battery healthy for longer.</string>
+    <string name="app_name">Xperia Charger</string>
+    <string name="bc_auto_learn_info">Learned from %1$d long-charge sessions; predicted unplug time %2$s.</string>
+    <string name="bc_auto_learning_info">Learning routine (%1$d of 3 long-charge sessions recorded); using default target %2$s for now.</string>
+    <string name="bc_auto_target_time_title">Default target time (used while learning)</string>
+    <string name="bc_hs_summary_on">Active: battery charging is paused and the phone runs directly off external power.</string>
+    <string name="bc_kernel_charging">Kernel charger state: charging enabled.</string>
+    <string name="bc_kernel_paused">Kernel charger state: suspended.</string>
+    <string name="bc_limit_summary">Charges up to the selected limit, then holds and tops back up after a small drop.</string>
+    <string name="bc_limit_title">Charging limit</string>
+    <string name="bc_mode_always">Always limit (charge to limit and hold)</string>
+    <string name="bc_mode_auto">Auto (learn my routine)</string>
+    <string name="bc_mode_custom">Custom schedule</string>
+    <string name="bc_mode_title">Charging mode</string>
+    <string name="bc_start_time_title">Pause window start</string>
+    <string name="bc_state_charging">Charging normally toward limit (%1$s).</string>
+    <string name="bc_state_holding">Holding limit (charging paused): planned resume around %1$s, target full by %2$s.</string>
+    <string name="bc_state_manual_pause">Paused manually (H.S. Power Control is on).</string>
+    <string name="bc_state_off">Battery Care is off — normal charging.</string>
+    <string name="bc_state_outside_window">Outside scheduled window: normal charging. Window %1$s to %2$s.</string>
+    <string name="bc_state_topping_up">Topping up to full now (target %1$s).</string>
+    <string name="bc_state_topping_up_no_time">Topping up to full now.</string>
+    <string name="bc_state_unplugged">Not connected to a charger.</string>
+    <string name="bc_status_title">Status</string>
+    <string name="bc_target_time_title">Target full-charge time</string>
+    <string name="bc_time_unset">Not set</string>
+    <string name="charger_bc_enable">Battery Care</string>
     <string name="charger_bc_limit">Charging Limit</string>
-    <string name="charing_control_default_value">Charge to 100%</string>
-    <string name="charger_settings_footer">If Battery Care is enabled, the device will start charging only when the following requirements have been met:\n 1. You have enabled charging by toggling \"H.S. Power Control\" on.\n 2. Your device\'s battery level is lower than the charging limit you\'ve set.\n\n\nCharging stops when a specified percentage is reached to increase the lifespan of the battery.\nSetting that limit to 80% yields even better results.</string>
-
-    <!-- H.S (Heat Suppression) Power Control QS Tile -->
+    <string name="charger_hs_enable">H.S. Power Control</string>
+    <string name="charger_hs_summary">Stop battery charging and power the phone directly from the external adapter to reduce heat, useful while gaming. Works independently of Battery Care, and turns off when unplugged or after reboot.</string>
     <string name="charger_hs_tile">H.S. Power Control</string>
-    <string name="charger_hs_toast">Battery Care is turned off</string>
-    <string name="charger_hs_unplugged">Connect Charger to use H.S. Power Control</string>
-    <string name="charger_hs_reconnected">Charger Connected: Resuming H.S. Power Control</string>
+    <string name="charger_settings_footer" formatted="false">Battery Care works while Android is running; power-off charging is not covered. Always limit charges to the chosen limit and tops back up after a small drop; with periodic calibration enabled in Always mode, it tops up to full about once every 30 days without a full charge. Custom and Auto pause in the window and resume ahead of target time; Auto learns from sessions lasting at least 2 hours. H.S. Power Control pauses battery charging so the phone runs directly from external power; it works independently and turns off on unplug or reboot. Hold state is refreshed periodically.</string>
+    <string name="charger_settings_summary">Optimize battery longevity by adjusting the maximum charging percentage and fine-tuning other charging settings</string>
+    <string name="charger_settings_title">Battery Care</string>
+    <string name="bc_session_full_title">Charge to 100% only this time</string>
+    <string name="bc_session_full_summary">Bypass the limit and H.S. pause for this charging session. Automatically resumes Battery Care after unplugging.</string>
+    <string name="bc_session_full_summary_on">Active for this plug-in session: charging normally to 100% (H.S. is off). Unplug to resume Battery Care, or turn off to return to the limit now.</string>
+    <string name="bc_calib_enable_title">Periodic full-charge calibration</string>
+    <string name="bc_calib_enable_summary_default" formatted="false">In Always limit mode, about once every 30 days without reaching 100%, top up to 100% in the window above and stay full until unplugged.</string>
+    <string name="bc_calib_summary_not_always">Only works in Always limit mode. Switch Charging mode to Always limit to use periodic calibration.</string>
+    <string name="bc_calib_next_auto">Timer base: %1$s. Next eligible after: %2$s (any charge to 100%% resets the timer).</string>
+    <string name="bc_calib_snoozed_until">Automatic calibration paused until %1$s (canceled manually).</string>
+    <string name="bc_calib_now_title">Schedule a calibration session</string>
+    <string name="bc_calib_now_summary">Top up to 100%% once inside your window (%1$s to %2$s), then hold full until unplugged. To charge to 100%% right now, use the switch above.</string>
+    <string name="bc_calib_cancel_title">Cancel this calibration</string>
+    <string name="bc_calib_cancel_summary">Return to the current charging limit now and pause automatic calibration for 7 days.</string>
+    <string name="bc_state_session_full">Session full charge: charging normally to 100% this session. Unplug to resume Battery Care automatically.</string>
+    <string name="bc_state_calib_wait_paused">Calibration due: holding limit until window starts at %1$s, then topping up toward 100%% by %2$s.</string>
+    <string name="bc_state_calib_wait_charging">Calibration due: charging toward limit now; window starts at %1$s (target full %2$s).</string>
+    <string name="bc_state_calib_holding">Calibration holding: planned resume around %1$s, target full by %2$s.</string>
+    <string name="bc_state_calib_charging">Calibration active: charging toward limit first, planned resume %1$s, target full %2$s.</string>
+    <string name="bc_state_calib_full_keep">Calibration release: charging to 100% and staying at full until unplugged (no drop back to limit).</string>
+    <string name="bc_calib_unplugged_due_hint">Calibration is due and will run in the next %1$s to %2$s window while plugged in (or cancel below).</string>
+    <string name="bc_target_time_calib_summary">%1$s (periodic calibration target time)</string>
+    <string name="bc_start_time_calib_summary">%1$s (periodic calibration window start)</string>
+    <string name="bc_calib_requested_toast">Calibration scheduled for the window.</string>
+    <string name="bc_calib_canceled_toast">Calibration canceled; automatic check snoozed for 7 days.</string>
 </resources>
